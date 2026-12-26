@@ -180,39 +180,43 @@
 <script>
 Kit.voxel({
   title: 'Clay Pencil Cup with Wire Loop', by: 'Bean',
-  note: 'v1: clay cup, lolly-stick fence, wire loop',
+  note: 'v2: thicker base, flush sticks, centred loop',
   palette: { c: '#c4764a', d: '#9c5733', s: '#e8c98f', t: '#d2a869', w: '#8a8f96' },
   mm: 2, spin: true, yaw: 0.6, pitch: 0.5,
   build(m) {
-    // thick clay base
-    m.cylinder(0, 0, 0, 14, 3, 'd');
-    // clay wall, hollow above the base
-    m.cylinder(0, 3, 0, 14, 36, 'c');
-    m.carve.cylinder ? 0 : 0;
-    m.carve.box(-12, 6, -12, 25, 40, 25);
-    // re-cut a round inside: refill corners
-    for (let y = 6; y < 39; y++)
-      for (let x = -13; x <= 13; x++)
-        for (let z = -13; z <= 13; z++) {
+    const H = 40;
+    // wide thick foot, solid
+    m.cylinder(0, 0, 0, 17, 6, 'd');
+    // wall: ring between radius 10.5 and 14, above the foot
+    for (let y = 6; y < H; y++)
+      for (let x = -15; x <= 15; x++)
+        for (let z = -15; z <= 15; z++) {
           const r = Math.sqrt(x*x + z*z);
-          if (r > 11 && r <= 14 && !m.has(x, y, z)) m.set(x, y, z, 'c');
+          if (r > 10.5 && r <= 14) m.set(x, y, z, 'c');
         }
-    // lolly sticks
+    // lolly sticks: flat 3x2 slabs, turned to face outwards, touching wall
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * Math.PI * 2;
-      const x = Math.round(Math.cos(a) * 15.5), z = Math.round(Math.sin(a) * 15.5);
+      const c = Math.cos(a), s = Math.sin(a);
       const col = i % 2 ? 's' : 't';
-      m.box(x - 1, 3, z - 1, 3, 40, 3, col);
+      for (let y = 6; y < H; y++)
+        for (let w = -1; w <= 1; w++)
+          for (let t = 0; t < 2; t++) {
+            const rr = 14.5 + t;
+            const x = Math.round(c * rr - s * w), z = Math.round(s * rr + c * w);
+            m.set(x, y, z, col);
+          }
     }
-    // wire loop on the back, in the x-y plane
-    for (let a = 0; a < 360; a += 6) {
+    // wire loop at the back, centred on x=0, top at rim height
+    const cy = 24, R = 10;
+    for (let a = 0; a < 360; a += 4) {
       const r = a * Math.PI / 180;
-      const x = Math.round(Math.cos(r) * 8), y = Math.round(22 + Math.sin(r) * 8);
-      m.box(x - 1, y - 1, -19, 2, 2, 2, 'w');
+      const x = Math.round(Math.cos(r) * R), y = Math.round(cy + Math.sin(r) * R);
+      m.box(x - 1, y - 1, -20, 2, 2, 2, 'w');
     }
-    // ties linking loop to cup
-    m.box(-1, 14, -18, 2, 2, 3, 'w');
-    m.box(-1, 28, -18, 2, 2, 3, 'w');
+    // ties from loop to sticks at top and bottom
+    m.box(-1, cy - R - 1, -19, 2, 2, 3, 'w');
+    m.box(-1, cy + R - 1, -19, 2, 2, 3, 'w');
   }
 });
 </script>
